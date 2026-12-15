@@ -1,0 +1,33 @@
+
+{
+  "pages": [
+    {
+      "company_domain": "techflow.in",
+      "url": "https://example.com/techflow/careers",
+      "title": "Careers - TechFlow Solutions",
+      "published_date": "2026-11-20",
+      "content": "TechFlow Solutions is expanding its sales operations and is currently hiring five Sales Development Representatives and two Sales Managers to support its growing customer acquisition team."
+    },
+    {
+      "company_domain": "techflow.in",
+      "url": "https://example.com/techflow/news",
+      "title": "TechFlow secures new funding",
+      "published_date": "2026-11-15",
+      "content": "TechFlow Solutions has raised 10 million dollars in Series A funding. The company plans to expand into new markets and increase its sales and marketing operations."
+    },
+    {
+      "company_domain": "cloudmatrix.in",
+      "url": "https://example.com/cloudmatrix/news",
+      "title": "CloudMatrix expands operations",
+      "published_date": "2026-11-18",
+      "content": "CloudMatrix Technologies announced expansion into Southeast Asian markets. It is building a larger business development team to support its international growth."
+    },
+    {
+      "company_domain": "growthpilot.in",
+      "url": "https://example.com/growthpilot/blog",
+      "title": "Our company journey",
+      "published_date": "2026-10-10",
+      "content": "GrowthPilot Technologies provides software products to business customers. The company was founded several years ago and focuses on improving customer experiences."
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+
+{
+  "data": [
+    {
+      "domain": "techflow.in",
+      "organization": "TechFlow Solutions",
+      "country": "India",
+      "industry": "Software Development",
+      "employees": 120,
+      "emails": 45
+    },
+    {
+      "domain": "cloudmatrix.in",
+      "organization": "CloudMatrix Technologies",
+      "country": "India",
+      "industry": "Cloud Computing",
+      "employees": 250,
+      "emails": 80
+    },
+    {
+      "domain": "growthpilot.in",
+      "organization": "GrowthPilot Technologies",
+      "country": "India",
+      "industry": "Sales Software",
+      "employees": 75,
+      "emails": 25
+    },
+    {
+      "domain": "databridge.in",
+      "organization": "DataBridge Systems",
+      "country": "India",
+      "industry": "Data Analytics",
+      "employees": 180,
+      "emails": 60
+    }
+  ],
+  "meta": {
+    "results": 4,
+    "limit": 10,
+    "offset": 0
+  }
+}
