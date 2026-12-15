@@ -1,15 +1,24 @@
 
+from uuid import uuid4
+
 from research.research_processor import process_webpage
 from storage.supabase_client import get_supabase_client
+
+from tests.test_evidence_history import get_source_evidence
 
 
 def test_disappearing_signal():
 
     supabase = get_supabase_client()
 
+    test_url = (
+        "https://example.com/techflow/disappearing-signal-test-"
+        + str(uuid4())
+    )
+
     original_page = {
         "company_domain": "techflow.in",
-        "url": "https://example.com/techflow/disappearing-signal-test-2",
+        "url": test_url,
         "title": "TechFlow Company Update",
         "published_date": "2026-12-01",
         "content": (
@@ -27,8 +36,6 @@ def test_disappearing_signal():
 
     source_id = first["source_id"]
 
-    print("Original funding and hiring evidence saved.")
-
     print("\nTEST 2: Remove funding signal")
 
     updated_page = {
@@ -44,26 +51,17 @@ def test_disappearing_signal():
     assert second["status"] == "changed"
     assert second["evidence_saved"] >= 1
 
-    print("Updated webpage processed.")
+    print("\nTEST 3: Verify source-specific evidence statuses")
 
-    print("\nTEST 3: Verify evidence statuses")
-
-    response = (
-        supabase.table("evidence_items")
-        .select("evidence_type, evidence_text, status")
-        .eq("source_id", source_id)
-        .execute()
-    )
-
-    records = response.data
+    records = get_source_evidence(supabase, source_id)
 
     for record in records:
         print(
             record["evidence_type"],
             "|",
-            record["status"],
-            "|",
-            record["evidence_text"]
+            record["evidence_text"],
+            "| Evidence:", record["status"],
+            "| Source active:", record["relationship_active"]
         )
 
     funding_records = [
@@ -76,10 +74,20 @@ def test_disappearing_signal():
         if r["evidence_type"] == "sales_hiring"
     ]
 
-    assert funding_records
-    assert all(r["status"] == "superseded" for r in funding_records)
+    assert funding_records, "Original funding evidence was not found."
 
-    assert any(r["status"] == "active" for r in hiring_records)
+    assert all(
+        not r["relationship_active"]
+        for r in funding_records
+    ), "Funding relationship should be inactive for the updated source."
+
+    assert hiring_records, "Hiring evidence was not found."
+
+    assert any(
+        r["relationship_active"]
+        and "hiring twelve" in r["evidence_text"].lower()
+        for r in hiring_records
+    ), "Updated hiring evidence should remain supported by this source."
 
     print("\nDisappearing signal test passed!")
 

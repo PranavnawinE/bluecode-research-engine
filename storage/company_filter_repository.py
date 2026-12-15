@@ -1,4 +1,4 @@
-from storage.company_filter_repository import save_discovered_companies
+
 from storage.company_repository import save_company
 
 
