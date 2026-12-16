@@ -59,12 +59,111 @@ INTENT_INDICATORS = {
 }
 
 
+NEGATION_PATTERNS = [
+    r"\bnot\b",
+    r"\bnever\b",
+    r"\bno longer\b",
+    r"\bisn't\b",
+    r"\baren't\b",
+    r"\bwasn't\b",
+    r"\bweren't\b",
+    r"\bhasn't\b",
+    r"\bhaven't\b",
+    r"\bdidn't\b",
+    r"\bdoesn't\b",
+    r"\bcannot\b",
+    r"\bcan't\b",
+    r"\bno plans to\b",
+    r"\bnot interested in\b",
+    r"\bnot a priority\b"
+]
+
+
+HISTORICAL_PATTERNS = [
+    r"\blast year\b",
+    r"\bpreviously\b",
+    r"\bformerly\b",
+    r"\bin the past\b",
+    r"\bhistorically\b",
+    r"\bused to\b",
+    r"\bformer(?:ly)?\b",
+    r"\bin 20\d{2}\b",
+    r"\bago\b"
+]
+
+
+HYPOTHETICAL_PATTERNS = [
+    r"\bmay\b",
+    r"\bmight\b",
+    r"\bcould\b",
+    r"\bwould\b",
+    r"\bpossibly\b",
+    r"\bpotentially\b",
+    r"\bif we\b",
+    r"\bif the company\b",
+    r"\bif they\b"
+]
+
+
+def split_sentences(text):
+    """
+    Split evidence into sentences so that context in one sentence
+    does not automatically invalidate another sentence.
+    """
+
+    return [
+        sentence.strip()
+        for sentence in re.split(r"(?<=[.!?])\s+|\n+", text)
+        if sentence.strip()
+    ]
+
+
+def has_blocking_context(sentence):
+    """
+    Conservatively reject evidence containing explicit negation,
+    historical context or hypothetical language.
+
+    This is a rule-based baseline, not a full natural-language
+    understanding system.
+    """
+
+    context_patterns = (
+        NEGATION_PATTERNS
+        + HISTORICAL_PATTERNS
+        + HYPOTHETICAL_PATTERNS
+    )
+
+    return any(
+        re.search(pattern, sentence, re.IGNORECASE)
+        for pattern in context_patterns
+    )
+
+
+def has_current_positive_match(text, patterns):
+    """
+    Detect an indicator only when its sentence does not contain
+    an obvious negative, historical or hypothetical qualifier.
+    """
+
+    for sentence in split_sentences(text):
+
+        if has_blocking_context(sentence):
+            continue
+
+        for pattern in patterns:
+            if re.search(pattern, sentence, re.IGNORECASE):
+                return True
+
+    return False
+
+
 def calculate_intent_score(evidence_records, icp):
     """
     Calculate ICP-aware buying-intent scores.
 
-    First detects buying-intent indicators.
-    Then adjusts the score according to ICP relevance.
+    Detects intent indicators only in sentences that pass
+    basic context filtering, then adjusts the score according
+    to ICP relevance.
 
     Returns one result per evidence record.
     """
@@ -76,15 +175,14 @@ def calculate_intent_score(evidence_records, icp):
         evidence_text = evidence.get("evidence_text", "")
         evidence_type = evidence.get("evidence_type", "")
 
-        # 1. Detect buying-intent indicators.
         matched_indicators = []
         raw_intent_score = 0
 
         for indicator, config in INTENT_INDICATORS.items():
 
-            matched = any(
-                re.search(pattern, evidence_text, re.IGNORECASE)
-                for pattern in config["patterns"]
+            matched = has_current_positive_match(
+                evidence_text,
+                config["patterns"]
             )
 
             if matched:
@@ -93,7 +191,6 @@ def calculate_intent_score(evidence_records, icp):
 
         raw_intent_score = min(raw_intent_score, 100)
 
-        # 2. Calculate relevance to the startup's ICP.
         relevance_input = {
             "signal_type": evidence_type,
             "evidence_text": evidence_text
@@ -106,7 +203,6 @@ def calculate_intent_score(evidence_records, icp):
 
         icp_relevance = relevance_result["relevance_score"]
 
-        # 3. Adjust buying intent using ICP relevance.
         final_intent_score = (
             raw_intent_score * (icp_relevance / 100)
         )

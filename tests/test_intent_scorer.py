@@ -77,5 +77,101 @@ def test_icp_aware_buying_intent():
     print("\nAll ICP-aware intent tests passed!")
 
 
+def test_reject_negated_buying_intent():
+
+    evidence = [{
+        "evidence_type": "sales_hiring",
+        "evidence_text": (
+            "We are not evaluating sales automation vendors."
+        )
+    }]
+
+    icp = {
+        "criteria": {
+            "target_signals": ["sales_hiring"],
+            "keywords": ["sales automation"]
+        }
+    }
+
+    result = calculate_intent_score(evidence, icp)[0]
+
+    assert result["raw_intent_score"] == 0
+    assert result["intent_score"] == 0
+    assert result["matched_indicators"] == []
+
+
+def test_reject_historical_buying_intent():
+
+    evidence = [{
+        "evidence_type": "sales_hiring",
+        "evidence_text": (
+            "We were comparing sales automation vendors last year."
+        )
+    }]
+
+    icp = {
+        "criteria": {
+            "target_signals": ["sales_hiring"],
+            "keywords": ["sales automation"]
+        }
+    }
+
+    result = calculate_intent_score(evidence, icp)[0]
+
+    assert result["raw_intent_score"] == 0
+    assert result["intent_score"] == 0
+
+
+def test_reject_hypothetical_buying_intent():
+
+    evidence = [{
+        "evidence_type": "sales_hiring",
+        "evidence_text": (
+            "We may be evaluating sales automation vendors."
+        )
+    }]
+
+    icp = {
+        "criteria": {
+            "target_signals": ["sales_hiring"],
+            "keywords": ["sales automation"]
+        }
+    }
+
+    result = calculate_intent_score(evidence, icp)[0]
+
+    assert result["raw_intent_score"] == 0
+    assert result["intent_score"] == 0
+
+
+def test_retain_current_positive_buying_intent():
+
+    evidence = [{
+        "evidence_type": "sales_hiring",
+        "evidence_text": (
+            "We are evaluating sales automation vendors."
+        )
+    }]
+
+    icp = {
+        "criteria": {
+            "target_signals": ["sales_hiring"],
+            "keywords": ["sales automation"]
+        }
+    }
+
+    result = calculate_intent_score(evidence, icp)[0]
+
+    assert result["raw_intent_score"] == 30
+    assert result["intent_score"] > 0
+    assert "vendor_evaluation" in result["matched_indicators"]
+
+
 if __name__ == "__main__":
     test_icp_aware_buying_intent()
+    test_reject_negated_buying_intent()
+    test_reject_historical_buying_intent()
+    test_reject_hypothetical_buying_intent()
+    test_retain_current_positive_buying_intent()
+
+    print("\nAll buying-intent context tests passed!")
