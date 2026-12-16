@@ -252,9 +252,37 @@ def test_shared_corpus_in_ranking_engine():
     print("\nRanking engine shared corpus test passed!")
 
 
+def test_intent_score_not_diluted_by_unrelated_evidence():
+
+    companies, icp, evidence_records = get_sample_data()
+
+    results = calculate_company_scores(
+        companies,
+        icp,
+        evidence_records
+    )
+
+    techflow = next(
+        company for company in results
+        if company["company_domain"] == "techflow.in"
+    )
+
+    # First evidence has 55 raw intent points
+    # and 80 ICP relevance points.
+    # Its final evidence-level intent score is 44.
+    #
+    # The second evidence has no buying-intent indicators.
+    # It must not reduce the strongest evidence score.
+
+    assert techflow["scores"]["intent_score"] == 44.0
+
+    print("\nIntent aggregation test passed!")
+
+
 
 if __name__ == "__main__":
     test_ranking_engine()
     test_top_200_limit()
     test_company_without_evidence()
     test_shared_corpus_in_ranking_engine()
+    test_intent_score_not_diluted_by_unrelated_evidence()

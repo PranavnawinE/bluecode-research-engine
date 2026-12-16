@@ -31,6 +31,25 @@ def aggregate_top_scores(scores, limit=3):
     top_scores = sorted(scores, reverse=True)[:limit]
 
     return round(mean(top_scores), 2)
+
+
+def aggregate_intent_scores(scores):
+    """
+    Retain the strongest evidence-level buying-intent score.
+
+    Unrelated evidence with zero buying intent should not
+    dilute a company's strongest validated intent evidence.
+
+    This is a conservative initial aggregation strategy.
+    Multiple independent buying events will be handled
+    separately after event-level deduplication is verified.
+    """
+
+    if not scores:
+        return 0.0
+
+    return round(max(scores), 2)
+
 def deduplicate_evidence(evidence_records):
     """
     Remove duplicate evidence while preserving all source references.
@@ -228,7 +247,7 @@ def calculate_company_scores(
         # Aggregate evidence-level scores.
         trigger_score = aggregate_top_scores(trigger_scores)
         signal_score = aggregate_top_scores(signal_scores)
-        intent_score = aggregate_top_scores(intent_scores)
+        intent_score = aggregate_intent_scores(intent_scores)
         evidence_quality_score = aggregate_top_scores(quality_scores)
 
         # Calculate final company score.
