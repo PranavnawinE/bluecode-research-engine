@@ -173,5 +173,9 @@ if __name__ == "__main__":
     test_reject_historical_buying_intent()
     test_reject_hypothetical_buying_intent()
     test_retain_current_positive_buying_intent()
+    test_negated_vendor_evaluation_does_not_suppress_approved_budget()
+    test_historical_activity_does_not_suppress_current_activity()
+    test_negation_only_affects_its_own_intent_category()
+    test_hypothetical_implementation_does_not_suppress_current_budget()
 
     print("\nAll buying-intent context tests passed!")
